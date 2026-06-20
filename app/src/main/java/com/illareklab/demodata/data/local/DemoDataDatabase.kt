@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 import com.illareklab.demodata.data.local.dao.AudioDao
 import com.illareklab.demodata.data.local.dao.GpsGoogleDao
 import com.illareklab.demodata.data.local.dao.GpsSensorsDao
@@ -34,11 +32,6 @@ abstract class DemoDataDatabase : RoomDatabase() {
 
     companion object {
         @Volatile private var INSTANCE: DemoDataDatabase? = null
-        private val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE gps_sensors ADD COLUMN satellites INTEGER")
-            }
-        }
 
         fun getInstance(context: Context): DemoDataDatabase =
             INSTANCE ?: synchronized(this) {
@@ -46,9 +39,7 @@ abstract class DemoDataDatabase : RoomDatabase() {
                     context.applicationContext,
                     DemoDataDatabase::class.java,
                     "fleet.db"
-                )
-                    .addMigrations(MIGRATION_2_3)
-                    .build().also { INSTANCE = it }
+                ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
             }
     }
 }

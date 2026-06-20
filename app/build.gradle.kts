@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -106,6 +107,7 @@ dependencies {
 
     // ── Coil (thumbnails de fotos/videos en LazyColumn) ──
     implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("io.coil-kt:coil-video:2.7.0")   // EJERCICIO 1: decodifica el primer frame de archivos .mp4
 
     // ── Permisos en tiempo de ejecución para Compose ──
     implementation("com.google.accompanist:accompanist-permissions:0.34.0")

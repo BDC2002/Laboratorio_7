@@ -16,7 +16,6 @@ class MediaViewModel(
     private val fileStorage: FileStorageManager
 ) : ViewModel() {
 
-    // ── Streams reactivos para la UI ──
     val mediaList = mediaRepository.allMedia.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -35,40 +34,27 @@ class MediaViewModel(
         0
     )
 
-    // ── Helpers para que la pantalla pida un archivo destino antes de capturar ──
-    // (CameraX necesita conocer el File de destino al construir el OutputFileOptions)
     fun newPhotoFile(): File = fileStorage.newPhotoFile()
     fun newVideoFile(): File = fileStorage.newVideoFile()
 
-    // ── Callbacks tras una captura exitosa ──
-    /**
-     * Llamado por la UI cuando CameraX confirma que la foto se guardó
-     * correctamente en disco. Aquí registramos la metadata en Room.
-     */
     fun onPhotoCaptured(filePath: String, widthPx: Int, heightPx: Int) {
         viewModelScope.launch {
             mediaRepository.registerPhoto(filePath, widthPx, heightPx)
         }
     }
 
-    /**
-     * Llamado al detener la grabación de video. Compose obtiene la duración
-     * desde el evento Finalize de VideoCapture y la pasa aquí.
-     */
     fun onVideoCaptured(filePath: String, durationMs: Long) {
         viewModelScope.launch {
             mediaRepository.registerVideo(filePath, durationMs)
         }
     }
 
-    // ── Eliminación coordinada archivo + Room ──
     fun delete(item: MediaEntity) {
         viewModelScope.launch {
             mediaRepository.delete(item)
         }
     }
 
-    // ── Factory para inyección manual desde @Composable ──
     class Factory(
         private val mediaRepository: MediaRepository,
         private val fileStorage: FileStorageManager

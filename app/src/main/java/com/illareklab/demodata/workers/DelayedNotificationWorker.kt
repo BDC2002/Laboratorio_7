@@ -24,10 +24,7 @@ class DelayedNotificationWorker(
             .getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         manager.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID, "Alertas DemoData",
-                NotificationManager.IMPORTANCE_HIGH
-            )
+            NotificationChannel(CHANNEL_ID, "Alertas DemoData", NotificationManager.IMPORTANCE_HIGH)
         )
 
         val notif = NotificationCompat.Builder(applicationContext, CHANNEL_ID)

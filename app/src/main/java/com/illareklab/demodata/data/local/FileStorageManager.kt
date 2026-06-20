@@ -4,10 +4,12 @@ import android.content.Context
 import java.io.File
 
 class FileStorageManager(private val context: Context) {
-
     private val photosDir = File(context.filesDir, "photos").apply { mkdirs() }
     private val videosDir = File(context.filesDir, "videos").apply { mkdirs() }
     private val audiosDir = File(context.filesDir, "audios").apply { mkdirs() }
+
+    // EJERCICIO 4: directorio dedicado a los archivos exportados
+    private val exportsDir = File(context.filesDir, "exports").apply { mkdirs() }
 
     fun newPhotoFile(): File =
         File(photosDir, "photo_${System.currentTimeMillis()}.jpg")
@@ -18,10 +20,12 @@ class FileStorageManager(private val context: Context) {
     fun newAudioFile(extension: String = "m4a"): File =
         File(audiosDir, "audio_${System.currentTimeMillis()}.$extension")
 
-    /** Elimina el archivo del disco. Retorna true si fue eliminado. */
+    // EJERCICIO 4: crea el archivo destino export_TIMESTAMP.csv
+    fun newExportFile(): File =
+        File(exportsDir, "export_${System.currentTimeMillis()}.csv")
+
     fun deleteFile(path: String): Boolean =
         File(path).takeIf { it.exists() }?.delete() ?: false
 
-    /** Lee tamaño en bytes de un archivo existente. */
     fun fileSize(path: String): Long = File(path).length()
 }

@@ -13,15 +13,15 @@ import kotlinx.coroutines.flow.stateIn
 data class SyncCounts(
     val gpsGoogle: Int = 0,
     val gpsSensors: Int = 0,
-    val photos: Int = 0,
-    val videos: Int = 0,
-    val audios: Int = 0
+    val photos: Int    = 0,
+    val videos: Int    = 0,
+    val audios: Int    = 0
 ) {
     val total: Int get() = gpsGoogle + gpsSensors + photos + videos + audios
 }
 
 class SyncViewModel(
-    gpsRepository: GpsRepository,
+    gpsRepository:   GpsRepository,
     mediaRepository: MediaRepository,
     audioRepository: AudioRepository
 ) : ViewModel() {
@@ -41,7 +41,7 @@ class SyncViewModel(
     )
 
     class Factory(
-        private val gps: GpsRepository,
+        private val gps:   GpsRepository,
         private val media: MediaRepository,
         private val audio: AudioRepository
     ) : ViewModelProvider.Factory {

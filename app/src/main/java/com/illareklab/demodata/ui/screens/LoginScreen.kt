@@ -26,15 +26,13 @@ import androidx.compose.ui.unit.dp
 fun LoginScreen(
     onSubmit: (username: String, password: String, onResult: (Boolean) -> Unit) -> Unit
 ) {
-    var usuario by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf("") }
+    var usuario    by remember { mutableStateOf("") }
+    var password   by remember { mutableStateOf("") }
+    var error      by remember { mutableStateOf("") }
     var verificando by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
+        modifier            = Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -51,23 +49,23 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(48.dp))
 
         OutlinedTextField(
-            value = usuario,
+            value         = usuario,
             onValueChange = { usuario = it },
-            label = { Text("Usuario") },
-            singleLine = true,
-            enabled = !verificando,
-            modifier = Modifier.fillMaxWidth()
+            label         = { Text("Usuario") },
+            singleLine    = true,
+            enabled       = !verificando,
+            modifier      = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Contraseña") },
-            singleLine = true,
-            enabled = !verificando,
+            value               = password,
+            onValueChange       = { password = it },
+            label               = { Text("Contraseña") },
+            singleLine          = true,
+            enabled             = !verificando,
             visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
+            modifier            = Modifier.fillMaxWidth()
         )
 
         if (error.isNotEmpty()) {
@@ -78,23 +76,21 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(24.dp))
         Button(
             onClick = {
-                error = ""
+                error      = ""
                 verificando = true
                 onSubmit(usuario, password) { ok ->
                     verificando = false
                     if (!ok) error = "Credenciales incorrectas. Pruebe jkn/jkn."
                 }
             },
-            enabled = !verificando && usuario.isNotBlank() && password.isNotBlank(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
+            enabled  = !verificando && usuario.isNotBlank() && password.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {
             if (verificando) {
                 CircularProgressIndicator(
-                    modifier = Modifier.height(24.dp),
+                    modifier    = Modifier.height(24.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color       = MaterialTheme.colorScheme.onPrimary
                 )
             } else {
                 Text("Ingresar")

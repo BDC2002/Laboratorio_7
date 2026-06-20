@@ -11,10 +11,6 @@ class AudioRecorderManager(private val context: Context) {
 
     private var recorder: MediaRecorder? = null
 
-    /**
-     * Crea un archivo vacío con un nombre único basado en el tiempo actual
-     * dentro del directorio privado de la app (no requiere permisos externos).
-     */
     fun createAudioFile(): File {
         val audioDir = File(context.filesDir, "audios").apply {
             if (!exists()) mkdirs()
@@ -22,14 +18,9 @@ class AudioRecorderManager(private val context: Context) {
         return File(audioDir, "AUDIO_${System.currentTimeMillis()}.m4a")
     }
 
-    /**
-     * Inicializa y arranca la grabación de audio desde el micrófono.
-     */
     fun start(outputFile: File) {
-        // Evita fugas de memoria si ya había una grabación activa
-        stop()
+        stop() // Evita fugas si ya había una grabación activa
 
-        // MediaRecorder requiere una inicialización distinta a partir de Android 11 (API 30+)
         val createRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MediaRecorder(context)
         } else {
@@ -42,7 +33,6 @@ class AudioRecorderManager(private val context: Context) {
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             setOutputFile(outputFile.absolutePath)
-
             try {
                 prepare()
                 start()
@@ -54,9 +44,6 @@ class AudioRecorderManager(private val context: Context) {
         }
     }
 
-    /**
-     * Detiene la grabación y libera los recursos del hardware del micrófono.
-     */
     fun stop() {
         try {
             recorder?.apply {
@@ -64,16 +51,12 @@ class AudioRecorderManager(private val context: Context) {
                 release()
             }
         } catch (e: Exception) {
-            // Maneja el caso donde se llama a stop() inmediatamente después de start()
             e.printStackTrace()
         } finally {
             recorder = null
         }
     }
 
-    /**
-     * Extrae la duración exacta en milisegundos de un archivo de audio ya grabado.
-     */
     fun getDuration(file: File): Long {
         if (!file.exists()) return 0L
         val retriever = MediaMetadataRetriever()
@@ -85,6 +68,14 @@ class AudioRecorderManager(private val context: Context) {
             0L
         } finally {
             retriever.release()
+        }
+    }
+
+    fun getMaxAmplitude(): Int {
+        return try {
+            recorder?.maxAmplitude ?: 0
+        } catch (e: Exception) {
+            0
         }
     }
 }

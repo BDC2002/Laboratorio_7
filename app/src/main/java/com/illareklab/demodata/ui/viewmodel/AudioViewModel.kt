@@ -24,39 +24,34 @@ class AudioViewModel(
     private val fileStorage: FileStorageManager
 ) : ViewModel() {
 
-    // ── Estado reactivo de la lista de audios guardados ──
     val audios = audioRepository.allAudios.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         emptyList()
     )
-
     val count = audioRepository.count.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         0
     )
 
-    // ── Estado de grabación en curso ──
     private val _isRecording = MutableStateFlow(false)
     val isRecording = _isRecording.asStateFlow()
 
     private val _elapsedSeconds = MutableStateFlow(0)
     val elapsedSeconds = _elapsedSeconds.asStateFlow()
 
-    // ── Recursos privados del MediaRecorder ──
+    // EJERCICIO 2: nivel de amplitud actual del micrófono (0 a 32767)
+    private val _amplitude = MutableStateFlow(0)
+    val amplitude = _amplitude.asStateFlow()
+
     private var recorder: MediaRecorder? = null
     private var currentFile: File? = null
     private var startTimeMs: Long = 0L
     private var timerJob: Job? = null
 
-    /**
-     * Arranca la grabación. Configura el MediaRecorder con AAC + MPEG_4
-     * y guarda en filesDir/audios/audio_TIMESTAMP.m4a
-     */
     fun startRecording(): Boolean {
         if (_isRecording.value) return false
-
         return try {
             val file = fileStorage.newAudioFile(extension = "m4a")
             currentFile = file
@@ -76,16 +71,26 @@ class AudioViewModel(
                 prepare()
                 start()
             }
+
             recorder = newRecorder
             startTimeMs = System.currentTimeMillis()
             _isRecording.value = true
             _elapsedSeconds.value = 0
+            _amplitude.value = 0
 
-            // Timer reactivo que actualiza el contador cada segundo
+            // EJERCICIO 2: mismo loop del timer, ahora también lee getMaxAmplitude()
             timerJob = viewModelScope.launch {
                 while (_isRecording.value) {
-                    delay(1000)
-                    _elapsedSeconds.value++
+                    delay(200) // refresco más frecuente para que la barra se vea fluida
+                    _amplitude.value = try {
+                        recorder?.maxAmplitude ?: 0
+                    } catch (e: Exception) {
+                        0
+                    }
+                    // El contador de segundos solo avanza cada 1000 ms
+                    if (_amplitude.value >= 0 && System.currentTimeMillis() - startTimeMs >= (_elapsedSeconds.value + 1) * 1000L) {
+                        _elapsedSeconds.value++
+                    }
                 }
             }
             true
@@ -95,23 +100,15 @@ class AudioViewModel(
         }
     }
 
-    /**
-     * Detiene la grabación, libera el MediaRecorder y registra el audio
-     * en Room. Si la grabación fue muy corta o falló, se descarta el archivo.
-     */
     fun stopRecording() {
         if (!_isRecording.value) return
-
         val file = currentFile
         val durationMs = System.currentTimeMillis() - startTimeMs
-
         try {
             recorder?.apply {
                 stop()
                 release()
             }
-
-            // Solo registramos si el archivo es válido (≥ 1 segundo)
             if (file != null && file.exists() && durationMs >= 1000L) {
                 viewModelScope.launch {
                     audioRepository.registerAudio(
@@ -121,12 +118,9 @@ class AudioViewModel(
                     )
                 }
             } else {
-                // Descartar archivo demasiado corto o corrupto
                 file?.takeIf { it.exists() }?.delete()
             }
         } catch (e: Exception) {
-            // stop() puede lanzar IllegalStateException si la grabación
-            // duró menos del mínimo requerido por el codec. Limpiamos.
             file?.takeIf { it.exists() }?.delete()
         } finally {
             cleanup()
@@ -134,9 +128,7 @@ class AudioViewModel(
     }
 
     fun delete(item: AudioEntity) {
-        viewModelScope.launch {
-            audioRepository.delete(item)
-        }
+        viewModelScope.launch { audioRepository.delete(item) }
     }
 
     private fun cleanup() {
@@ -146,18 +138,15 @@ class AudioViewModel(
         currentFile = null
         _isRecording.value = false
         _elapsedSeconds.value = 0
+        _amplitude.value = 0 // EJERCICIO 2: resetear la barra al terminar
     }
 
     override fun onCleared() {
         super.onCleared()
-        // Si el usuario cierra la app mientras graba, liberamos recursos
         if (_isRecording.value) {
             try {
-                recorder?.apply {
-                    stop()
-                    release()
-                }
-            } catch (_: Exception) { /* ignorado */ }
+                recorder?.apply { stop(); release() }
+            } catch (_: Exception) { }
             currentFile?.takeIf { it.exists() }?.delete()
         }
     }

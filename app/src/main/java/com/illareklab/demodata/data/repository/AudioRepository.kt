@@ -1,6 +1,5 @@
 package com.illareklab.demodata.data.repository
 
-
 import com.illareklab.demodata.data.local.FileStorageManager
 import com.illareklab.demodata.data.local.dao.AudioDao
 import com.illareklab.demodata.data.local.entity.AudioEntity
@@ -19,11 +18,11 @@ class AudioRepository(
         format: String = "AAC"
     ): Long = audioDao.insert(
         AudioEntity(
-            filePath = filePath,
+            filePath   = filePath,
             durationMs = durationMs,
-            sizeBytes = fileStorage.fileSize(filePath),
-            format = format,
-            timestamp = System.currentTimeMillis()
+            sizeBytes  = fileStorage.fileSize(filePath),
+            format     = format,
+            timestamp  = System.currentTimeMillis()
         )
     )
 
