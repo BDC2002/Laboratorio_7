@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    kotlin("plugin.serialization") version "2.2.10"
 //    alias(libs.plugins.kotlin.)
     // alias(libs.plugins.kotlin.android)
 //    alias(libs.plugins.ksp)
@@ -68,6 +69,12 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // ── Network ──  ← NUEVO bloque
+    implementation(libs.retrofit.core)
+    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.okhttp.logging)
+    implementation(libs.kotlinx.serialization.json)
 
     // lab 3 libraries
     implementation("androidx.activity:activity-compose:1.10.0")
